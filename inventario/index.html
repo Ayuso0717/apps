@@ -32,11 +32,11 @@ main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
 </header>
 <main id="list"><div class="empty">Cargando…</div></main>
 <script>
-let D=null,talla="";
+const PAGINA=2;let D=null,talla="";
 const $=id=>document.getElementById(id), E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>"$"+Number(n).toLocaleString("es-MX");
 async function load(){
-  try{const r=await fetch("inventario.json?t="+Date.now(),{cache:"no-store"});D=await r.json();render()}
+  try{const r=await fetch("inventario.json?t="+Date.now(),{cache:"no-store"});const N=await r.json();if(N.pagina&&N.pagina!==PAGINA){location.replace("./?v="+N.pagina);return}D=N;render()}
   catch(e){if(!D)$("list").innerHTML='<div class="empty">No se pudo cargar. Revisa tu internet.</div>'}
 }
 function render(){
