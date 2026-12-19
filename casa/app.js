@@ -5,23 +5,27 @@
   const CFG = window.CC_CONFIG || { version: "0.0.0" };
   const CLAVE = "cuentasCasa.v1";
 
-  const CAT_GASTO = ["Casa", "Pasaje", "Celulares", "Chucherías", "Comida", "Salud", "Seguro Liverpool", "Otro gasto"];
-  const CAT_INGRESO = ["Quincena", "Propinas", "Aguinaldo / extra", "Venta", "Otro ingreso"];
+  const CAT_GASTO = ["Casa", "Comida", "Súper", "Luz / agua / gas", "Pasaje", "Uber / taxi", "Gasolina", "Celulares",
+    "Salud", "Emergencia de salud", "Chucherías", "Ayuda a familia", "Seguro Liverpool", "Otro gasto"];
+  const CAT_INGRESO = ["Quincena", "Aporte para la casa", "Propinas", "Aguinaldo / extra", "Venta", "Otro ingreso"];
+  const MEDIOS = { efectivo: "💵 Efectivo", tarjeta: "💳 Tarjeta" };
 
   // ---------- Datos ----------
   function nuevo() {
     return {
       v: 1, app: "cuentas-casa", creado: new Date().toISOString(),
-      ajustes: { nombre: "", dineroInicial: 0, fechaInicial: hoyISO(), notaInicial: "" },
+      ajustes: { nombre: "", dineroInicial: 0, tarjetaInicial: 0, fechaInicial: hoyISO(), notaInicial: "" },
       deudas: [], plan: [], movs: [], saldosReales: [],
       ultimoRespaldo: null, vistoBienvenida: false
     };
   }
+  // Datos de versiones anteriores: todo lo que ya estaba se cuenta como efectivo.
+  function completar(d) { if (d.ajustes.tarjetaInicial == null) d.ajustes.tarjetaInicial = 0; return d; }
   function valido(d) { return d && d.v === 1 && Array.isArray(d.deudas) && Array.isArray(d.plan) && Array.isArray(d.movs); }
   function cargar() {
     try {
       const d = JSON.parse(localStorage.getItem(CLAVE));
-      if (valido(d)) return Object.assign(nuevo(), d);
+      if (valido(d)) return completar(Object.assign(nuevo(), d));
     } catch (e) { /* datos dañados */ }
     if (valido(window.CC_DATOS_INICIALES)) return Object.assign(nuevo(), JSON.parse(JSON.stringify(window.CC_DATOS_INICIALES)));
     return nuevo();
@@ -52,8 +56,30 @@
 
   // ---------- Cálculos ----------
   // Dinero disponible = dinero con el que empezaron + lo que entró − lo que salió (gastos y pagos).
-  function disponible() {
-    return D.ajustes.dineroInicial + D.movs.reduce((a, m) => a + (m.tipo === "ingreso" ? m.monto : -m.monto), 0);
+  // Cada movimiento es en efectivo o con tarjeta (sin dato = efectivo). "Pasar dinero" mueve de uno a otro.
+  const medioDe = (m) => m.medio === "tarjeta" ? "tarjeta" : "efectivo";
+  function efectoEn(m, medio) {
+    if (m.tipo === "traspaso") return m.desde === medio ? -m.monto : m.monto;
+    if (medioDe(m) !== medio) return 0;
+    return m.tipo === "ingreso" ? m.monto : -m.monto;
+  }
+  function dineroEn(medio) {
+    const ini = medio === "tarjeta" ? (D.ajustes.tarjetaInicial || 0) : D.ajustes.dineroInicial;
+    return r2(ini + D.movs.reduce((a, m) => a + efectoEn(m, medio), 0));
+  }
+  function disponible() { return dineroEn("efectivo") + dineroEn("tarjeta"); }
+  // Último medio usado para algo con ese nombre (para proponerlo la siguiente vez).
+  function medioUsual(nota) {
+    const prev = D.movs.filter((m) => m.tipo !== "traspaso" && m.nota === nota).sort((a, b) => (b.fecha + b.creado).localeCompare(a.fecha + a.creado))[0];
+    return prev ? medioDe(prev) : "efectivo";
+  }
+  const segMedio = (idx, val) => `<label class="campo">¿Con qué?</label><div class="seg" id="${idx}">
+    <button data-v="efectivo" class="${val === "efectivo" ? "on" : ""}">💵 Efectivo</button>
+    <button data-v="tarjeta" class="${val === "tarjeta" ? "on" : ""}">💳 Tarjeta</button></div>`;
+  function enlazarSeg(idx, alCambiar) {
+    dlg.querySelectorAll("#" + idx + " button").forEach((b) => b.addEventListener("click", () => {
+      dlg.querySelectorAll("#" + idx + " button").forEach((x) => x.classList.toggle("on", x === b)); alCambiar(b.dataset.v);
+    }));
   }
   // Parte de un movimiento que baja la deuda (en Liverpool el seguro no baja la deuda).
   const capitalDe = (m) => (m.capital != null ? m.capital : m.monto);
@@ -166,7 +192,9 @@
     const tot = totalDeuda(), ini = totalInicial();
     const pct = ini > 0 ? Math.min(100, Math.max(0, (1 - tot / ini) * 100)) : 0;
     let h = `<div class="resumen">
-      <div class="cifra grande"><small>Dinero disponible hoy</small><b class="${disp < 0 ? "neg" : ""}">${pesos(disp)}</b></div>
+      <div class="cifra grande"><small>Dinero disponible hoy</small><b class="${disp < 0 ? "neg" : ""}">${pesos(disp)}</b>
+        <div class="medios"><span>💵 Efectivo <b>${pesos(dineroEn("efectivo"))}</b></span><span>💳 Tarjeta <b>${pesos(dineroEn("tarjeta"))}</b></span></div>
+        <button class="btn sec chico" data-acc="pasar">↔ Pasar dinero (cajero o depósito)</button></div>
       <div class="cifra"><small>Apartar para pagos antes de la quincena</small><b>${pesos(pa.ap)}</b></div>
       <div class="cifra"><small>Deuda total (aprox.)</small><b>${pesos(tot)}</b></div>
     </div>`;
@@ -279,6 +307,9 @@
   function vistaDinero() {
     const lista = D.movs.filter((m) => mesDe(m.fecha) === mesVista).sort((a, b) => (b.fecha + b.creado).localeCompare(a.fecha + a.creado));
     const s = (t) => lista.filter((m) => m.tipo === t).reduce((a, m) => a + m.monto, 0);
+    const porCat = {};
+    lista.filter((m) => m.tipo === "gasto").forEach((m) => { porCat[m.cat || "Otro gasto"] = (porCat[m.cat || "Otro gasto"] || 0) + m.monto; });
+    const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
     let h = `<div class="periodo">
       <button class="flecha" data-acc="mesPrev" aria-label="Mes anterior">‹</button>
       <strong style="text-transform:capitalize">${nombreMes(mesVista)}</strong>
@@ -286,15 +317,25 @@
     <div class="card"><div class="fila-dato"><span>Entró</span><span>${pesos(s("ingreso"))}</span></div>
       <div class="fila-dato"><span>Gastos</span><span>${pesos(s("gasto"))}</span></div>
       <div class="fila-dato"><span>Pagos a deudas</span><span>${pesos(s("pago"))}</span></div>
-      <div class="fila-dato"><span>Dinero disponible hoy</span><span>${pesos(disponible())}</span></div></div>`;
+      <div class="fila-dato"><span>Dinero disponible hoy</span><span>${pesos(disponible())}</span></div>
+      <div class="fila-dato sub"><span>💵 En efectivo</span><span>${pesos(dineroEn("efectivo"))}</span></div>
+      <div class="fila-dato sub"><span>💳 En tarjeta</span><span>${pesos(dineroEn("tarjeta"))}</span></div>
+      <button class="btn sec chico" data-acc="pasar">↔ Pasar dinero (cajero o depósito)</button></div>
+    ${cats.length ? `<div class="card"><h2>Gastos por tipo</h2>${cats.map(([c, v]) => `<div class="fila-dato"><span>${esc(c)}</span><span>${pesos(v)}</span></div>`).join("")}</div>` : ""}`;
     if (!lista.length) return h + `<div class="vacio">Sin movimientos este mes.<br>Toca <b>+</b> para anotar, o marca los pagos en <b>Pagos</b>.</div>`;
     let dia = "";
     h += `<div class="card">`;
     lista.forEach((m) => {
       if (m.fecha !== dia) { if (dia) h += `</ul>`; dia = m.fecha; h += `<div class="dia">${fLarga(m.fecha)}</div><ul class="lista">`; }
+      if (m.tipo === "traspaso") {
+        const t = m.desde === "tarjeta" ? "Retiro del cajero" : "Depósito a la tarjeta";
+        h += `<li data-mov="${m.id}"><span class="que"><b>↔ ${esc(m.nota || t)}</b><small>${m.desde === "tarjeta" ? "💳 → 💵" : "💵 → 💳"}${m.nota ? " · " + esc(t) : ""}</small></span>
+          <span class="monto neutro">${pesos(m.monto)}</span></li>`;
+        return;
+      }
       const dd = m.deuda ? deuda(m.deuda) : null;
       const t = m.nota || (dd ? "Pago a " + dd.nombre : m.cat);
-      const sub = [dd && m.nota ? dd.nombre : m.cat && m.nota ? m.cat : "", m.planId ? "del plan" : ""].filter(Boolean).join(" · ");
+      const sub = [medioDe(m) === "tarjeta" ? "💳" : "💵", dd && m.nota ? dd.nombre : m.cat && m.nota ? m.cat : "", m.planId ? "del plan" : ""].filter(Boolean).join(" · ");
       h += `<li data-mov="${m.id}"><span class="que"><b>${esc(t)}</b><small>${esc(sub)}</small></span>
         <span class="monto ${m.tipo === "ingreso" ? "ingreso" : ""}">${m.tipo === "ingreso" ? "+" : "−"}${pesos(m.monto)}</span></li>`;
     });
@@ -306,10 +347,10 @@
     const resp = D.ultimoRespaldo ? new Date(D.ultimoRespaldo).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) : "nunca";
     return `<div class="card"><h2>Datos</h2>
       <label class="campo">Nombre (aparece arriba)</label><input type="text" id="aNombre" value="${esc(D.ajustes.nombre)}" placeholder="Ej. Cipriano y mamá">
-      <label class="campo">Dinero con el que empezaron (${fCorta(D.ajustes.fechaInicial)})</label>
-      <input type="number" inputmode="decimal" id="aDinero" value="${D.ajustes.dineroInicial}">
-      ${D.ajustes.notaInicial ? `<p class="ayuda">${esc(D.ajustes.notaInicial)}</p>` : ""}
-      <p class="ayuda">Si el "Dinero disponible" no cuadra con lo que tienen en la mano, corrige aquí este número.</p></div>
+      <h2 style="margin-top:14px">¿Cuánto tienen hoy?</h2>
+      <label class="campo">💵 En efectivo</label><input type="number" inputmode="decimal" id="aEfe" value="${dineroEn("efectivo")}">
+      <label class="campo">💳 En tarjeta</label><input type="number" inputmode="decimal" id="aTar" value="${dineroEn("tarjeta")}">
+      <p class="ayuda">Si no cuadra con lo que tienen de verdad (en la mano y en la app del banco), escriban aquí la cantidad real. Lo ya anotado no se borra.</p></div>
     <div class="card"><h2>Respaldo</h2>
       <p class="ayuda">Los datos viven <b>solo en este teléfono</b>. Si se pierde o se borra la app, se pierden. Guarda un respaldo cada semana (mándatelo por WhatsApp o guárdalo en Archivos).<br>Último respaldo: <b>${resp}</b>.</p>
       <button class="btn" data-acc="respaldar">Guardar respaldo</button>
@@ -329,14 +370,24 @@
     v.querySelectorAll("[data-chk]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); marcar(D.plan.find((x) => x.id === b.dataset.chk)); }));
     v.querySelectorAll("[data-ver]").forEach((b) => b.addEventListener("click", () => verItem(D.plan.find((x) => x.id === b.dataset.ver))));
     v.querySelectorAll("[data-deuda]").forEach((b) => b.addEventListener("click", () => verDeuda(deuda(b.dataset.deuda))));
-    v.querySelectorAll("[data-mov]").forEach((li) => li.addEventListener("click", () => editarMov(D.movs.find((m) => m.id === li.dataset.mov))));
+    v.querySelectorAll("[data-mov]").forEach((li) => li.addEventListener("click", () => {
+      const m = D.movs.find((x) => x.id === li.dataset.mov); if (m && m.tipo === "traspaso") pasarDinero(m); else editarMov(m);
+    }));
     v.querySelectorAll("#fPagos button").forEach((b) => b.addEventListener("click", () => { filtroPagos = b.dataset.v; pintar(); }));
     const nom = $("#aNombre", v);
     if (nom) nom.addEventListener("change", () => { D.ajustes.nombre = nom.value.trim(); guardar(); pintar(); });
-    const din = $("#aDinero", v);
-    if (din) din.addEventListener("change", () => { D.ajustes.dineroInicial = num(din.value); guardar(); avisoRapido("Guardado ✓"); });
+    [["#aEfe", "efectivo"], ["#aTar", "tarjeta"]].forEach(([sel, medio]) => {
+      const inp = $(sel, v);
+      if (inp) inp.addEventListener("change", () => { cuadrar(medio, num(inp.value)); guardar(); avisoRapido("Guardado ✓"); });
+    });
     const arch = $("#archivoResp", v);
     if (arch) arch.addEventListener("change", () => arch.files[0] && restaurar(arch.files[0]));
+  }
+  // Ajusta el dinero inicial para que hoy dé la cantidad real, sin tocar lo anotado.
+  function cuadrar(medio, real) {
+    const k = medio === "tarjeta" ? "tarjetaInicial" : "dineroInicial";
+    D.ajustes[k] = r2((D.ajustes[k] || 0) + real - dineroEn(medio));
+    D.ajustes.mediosCuadrados = true;
   }
   function accion(a) {
     if (a === "mesPrev") { mesVista = sumarMes(mesVista, -1); pintar(); }
@@ -346,6 +397,8 @@
       const it = D.plan.filter((x) => x.tipo === "abono" && pendiente(x) && mesDe(x.fecha) === hoyISO().slice(0, 7))[0];
       if (it) marcar(it, pa.monto); else editarMov(null, { tipo: "pago", deuda: pa.dest.id, monto: pa.monto, nota: "Abono a capital" });
     }
+    else if (a === "pasar") pasarDinero(null);
+    else if (a === "cuadrarMedios") cuadrarMedios();
     else if (a === "respaldar") respaldar();
     else if (a === "restaurar") $("#archivoResp").click();
     else if (a === "comentar") comentar();
@@ -389,14 +442,17 @@
     let monto = it.monto;
     if (it.tipo === "abono") { const pa = puedeAbonar(); monto = sugerido != null ? sugerido : pa.monto > 0 ? pa.monto : it.monto; }
     const titulo = it.deuda === "auto" ? (dd ? "Abono a " + dd.nombre : "Abono") : it.que;
+    let medio = it.medio || medioUsual(titulo);
     abrir(`<h2>${esc(titulo)}</h2>
       <p class="ayuda">${it.tipo === "ingreso" ? "¿Cuánto llegó?" : it.tipo === "abono" ? "¿Cuánto se abonó? Pide que se aplique a capital, reduciendo plazo." : "¿Cuánto se pagó?"}</p>
       <label class="campo">Monto</label><input type="number" inputmode="decimal" id="kMonto" class="montoGrande" value="${r2(monto)}">
+      ${segMedio("kMedio", medio)}
       <label class="campo">Fecha</label><input type="date" id="kFecha" value="${hoyISO() < it.fecha ? it.fecha : hoyISO()}">
       ${dd && dd.tipo === "interes" ? `<label class="campo">¿Cuánto dice Plata que falta ahora? (opcional)</label>
         <input type="number" inputmode="decimal" id="kReal" placeholder="Ej. 3,460">` : ""}
       <p id="kError" class="nota-barra rojo"></p>
       <button class="btn" id="kOk">Guardar</button><button class="btn sec" id="kNo">Cancelar</button>`);
+    enlazarSeg("kMedio", (v) => { medio = v; });
     $("#kOk").addEventListener("click", () => {
       const m = num($("#kMonto").value);
       if (!(m > 0)) { $("#kError").textContent = "Escribe un monto mayor a cero."; return; }
@@ -404,7 +460,7 @@
       const creado = new Date().toISOString();
       const mov = { id: id(), planId: it.id, fecha, monto: m, creado,
         tipo: it.tipo === "ingreso" ? "ingreso" : it.tipo === "gasto" ? "gasto" : "pago",
-        cat: it.cat || "", nota: titulo };
+        cat: it.cat || "", nota: titulo, medio };
       if (dd && it.tipo !== "gasto" && it.tipo !== "ingreso") mov.deuda = dd.id;
       if (it.capital != null) mov.capital = r2(it.capital + (m - it.monto)); // si pagó distinto, la diferencia es deuda
       D.movs.push(mov);
@@ -420,7 +476,8 @@
 
   // ---------- Anotar movimiento suelto ----------
   function editarMov(m, pre) {
-    const ed = m ? Object.assign({}, m) : Object.assign({ tipo: "gasto", monto: "", cat: "", nota: "", fecha: hoyISO(), deuda: "" }, pre || {});
+    const ed = m ? Object.assign({}, m) : Object.assign({ tipo: "gasto", monto: "", cat: "", nota: "", fecha: hoyISO(), deuda: "", medio: "efectivo" }, pre || {});
+    ed.medio = medioDe(ed);
     function html() {
       const cats = ed.tipo === "gasto" ? CAT_GASTO : ed.tipo === "ingreso" ? CAT_INGRESO : [];
       const deudas = D.deudas.filter((dd) => !liquidada(dd) || dd.id === ed.deuda).sort((a, b) => a.orden - b.orden);
@@ -436,6 +493,7 @@
         <div class="chips" id="mDeuda">${deudas.map((dd) => `<button class="chip ${ed.deuda === dd.id ? "on" : ""}" data-v="${dd.id}">${esc(dd.nombre)}</button>`).join("")}</div>`
         : `<label class="campo">¿De qué?</label>
         <div class="chips" id="mCat">${cats.map((c) => `<button class="chip ${ed.cat === c ? "on" : ""}" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}
+      ${segMedio("mMedio", ed.medio)}
       <label class="campo">Nota (opcional)</label>
       <input type="text" id="mNota" placeholder="${ed.tipo === "pago" ? "Ej. abono extra" : "Ej. propinas de la semana"}" value="${esc(ed.nota)}" maxlength="80">
       <label class="campo">Fecha</label><input type="date" id="mFecha" value="${ed.fecha}">
@@ -451,6 +509,7 @@
         if (m && m.planId) return;
         leer(); if (ed.tipo !== b.dataset.v) { ed.tipo = b.dataset.v; ed.cat = ""; ed.deuda = ""; } montar();
       }));
+      enlazarSeg("mMedio", (v) => { ed.medio = v; });
       dlg.querySelectorAll("#mCat .chip, #mDeuda .chip").forEach((b) => b.addEventListener("click", () => {
         if (ed.tipo === "pago") ed.deuda = b.dataset.v; else ed.cat = b.dataset.v;
         b.parentNode.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b));
@@ -462,7 +521,7 @@
         if (ed.tipo === "pago" && !ed.deuda) { $("#mError").textContent = "Elige la deuda."; return; }
         if (ed.tipo !== "pago" && !ed.cat) { $("#mError").textContent = "Elige de qué es."; return; }
         const reg = Object.assign({}, m || {}, { id: m ? m.id : id(), tipo: ed.tipo, monto, cat: ed.tipo === "pago" ? "" : ed.cat,
-          nota: ed.nota.trim(), fecha: ed.fecha, creado: m ? m.creado : new Date().toISOString() });
+          nota: ed.nota.trim(), fecha: ed.fecha, medio: ed.medio, creado: m ? m.creado : new Date().toISOString() });
         if (ed.tipo === "pago") reg.deuda = ed.deuda; else delete reg.deuda;
         if (m && m.capital != null) reg.capital = r2(m.capital + (monto - m.monto));
         if (m) {
@@ -480,6 +539,56 @@
       $("#mCancelar").addEventListener("click", () => dlg.close());
     }
     montar();
+  }
+
+  // ---------- Pasar dinero entre efectivo y tarjeta ----------
+  function pasarDinero(m) {
+    let desde = m ? m.desde : "tarjeta";
+    function pinta() {
+      abrir(`<h2>${m ? "Cambiar" : "Pasar dinero"}</h2>
+        <p class="ayuda">No es gasto: solo cambia dónde está el dinero.</p>
+        <div class="seg" id="pDesde" style="margin-top:10px">
+          <button data-v="tarjeta" class="${desde === "tarjeta" ? "on" : ""}">💳 → 💵 Retiro</button>
+          <button data-v="efectivo" class="${desde === "efectivo" ? "on" : ""}">💵 → 💳 Depósito</button></div>
+        <p class="ayuda">${desde === "tarjeta" ? "Sacaron efectivo del cajero o de la tarjeta." : "Depositaron efectivo a la tarjeta."}</p>
+        <label class="campo">Monto</label><input type="number" inputmode="decimal" id="pMonto" class="montoGrande" placeholder="$0" value="${m ? m.monto : ""}">
+        <label class="campo">Nota (opcional)</label><input type="text" id="pNota" maxlength="80" value="${esc(m ? m.nota : "")}">
+        <label class="campo">Fecha</label><input type="date" id="pFecha" value="${m ? m.fecha : hoyISO()}">
+        <p id="pError" class="nota-barra rojo"></p>
+        <button class="btn" id="pOk">Guardar</button>
+        ${m ? `<button class="btn peligro" id="pBorrar">Borrar</button>` : ""}
+        <button class="btn sec" id="pNo">Cancelar</button>`);
+      dlg.querySelectorAll("#pDesde button").forEach((b) => b.addEventListener("click", () => {
+        const mo = $("#pMonto").value, no = $("#pNota").value, fe = $("#pFecha").value;
+        desde = b.dataset.v; pinta(); $("#pMonto").value = mo; $("#pNota").value = no; $("#pFecha").value = fe;
+      }));
+      $("#pOk").addEventListener("click", () => {
+        const monto = num($("#pMonto").value);
+        if (!(monto > 0)) { $("#pError").textContent = "Escribe un monto mayor a cero."; return; }
+        const reg = { id: m ? m.id : id(), tipo: "traspaso", desde, monto, nota: $("#pNota").value.trim(),
+          fecha: $("#pFecha").value || hoyISO(), creado: m ? m.creado : new Date().toISOString() };
+        if (m) D.movs[D.movs.findIndex((x) => x.id === m.id)] = reg; else D.movs.push(reg);
+        guardar(); dlg.close(); pintar(); avisoRapido("Anotado ✓");
+      });
+      const bor = $("#pBorrar");
+      if (bor) bor.addEventListener("click", () => { if (!confirm("¿Borrar?")) return; D.movs = D.movs.filter((x) => x.id !== m.id); guardar(); dlg.close(); pintar(); });
+      $("#pNo").addEventListener("click", () => dlg.close());
+    }
+    pinta();
+  }
+  // Una sola vez, tras la actualización: decir cuánto hay en cada lado.
+  function cuadrarMedios() {
+    abrir(`<h2>Efectivo y tarjeta</h2>
+      <p>Ahora la app lleva por separado el dinero en efectivo y el de la tarjeta.</p>
+      <p class="ayuda">Escriban cuánto tienen hoy en cada lado. Lo que ya anotaron no se borra.</p>
+      <label class="campo">💵 En efectivo</label><input type="number" inputmode="decimal" id="cEfe" value="${dineroEn("efectivo")}">
+      <label class="campo">💳 En tarjeta</label><input type="number" inputmode="decimal" id="cTar" value="${dineroEn("tarjeta")}">
+      <button class="btn" id="cOk">Guardar</button><button class="btn sec" id="cNo">Después</button>`);
+    $("#cOk").addEventListener("click", () => {
+      cuadrar("efectivo", num($("#cEfe").value)); cuadrar("tarjeta", num($("#cTar").value));
+      guardar(); dlg.close(); pintar(); avisoRapido("Guardado ✓");
+    });
+    $("#cNo").addEventListener("click", () => { cerrados.medios = true; dlg.close(); pintarAvisos(); });
   }
 
   // ---------- Respaldo ----------
@@ -503,7 +612,7 @@
         const d = JSON.parse(r.result);
         if (!valido(d)) throw new Error("no es un archivo de Cuentas de Casa");
         if (!confirm(`Este archivo tiene ${d.deudas.length} deudas, ${d.plan.length} pagos en el calendario y ${d.movs.length} movimientos. Va a reemplazar lo que hay ahora en este teléfono. ¿Continuar?`)) return;
-        D = Object.assign(nuevo(), d); D.vistoBienvenida = true; guardar(); pintar(); avisoRapido("Listo, datos cargados ✓");
+        D = completar(Object.assign(nuevo(), d)); D.vistoBienvenida = true; guardar(); pintar(); avisoRapido("Listo, datos cargados ✓");
       } catch (e) { alert("Ese archivo no sirve: " + e.message); }
     };
     r.readAsText(f);
@@ -552,6 +661,8 @@
     if (hayActualizacion) h += `<div class="aviso"><div class="info"><span>🆕 Hay una versión nueva de la app.</span><button data-av="actualizar">Actualizar</button></div></div>`;
     if (!esInstalada() && !cerrados.instalar && tab === "inicio" && location.protocol !== "file:")
       h += `<div class="aviso"><div class="info"><span>📲 Instálala en la pantalla de inicio.</span><button data-av="instalar">Cómo</button><button class="cerrar" data-av="x-instalar" aria-label="Cerrar">✕</button></div></div>`;
+    if (D.vistoBienvenida && D.movs.length && !D.ajustes.mediosCuadrados && !cerrados.medios)
+      h += `<div class="aviso"><div class="info"><span>🆕 Ahora se separa efectivo y tarjeta. Digan cuánto tienen en cada lado.</span><button data-av="medios">Hacerlo</button></div></div>`;
     const dias = D.ultimoRespaldo ? (Date.now() - new Date(D.ultimoRespaldo)) / 864e5 : (Date.now() - new Date(D.creado)) / 864e5;
     if (D.movs.length >= 3 && dias > 7 && !cerrados.resp)
       h += `<div class="aviso"><div class="alerta"><span>💾 Llevan ${Math.floor(dias)} días sin respaldo.</span><button data-av="respaldar">Respaldar</button><button class="cerrar" data-av="x-resp" aria-label="Cerrar">✕</button></div></div>`;
@@ -561,6 +672,7 @@
       if (v === "actualizar") hayActualizacion.postMessage("actualizar");
       else if (v === "instalar") ayudaInstalar(false);
       else if (v === "respaldar") respaldar();
+      else if (v === "medios") cuadrarMedios();
       else if (v.startsWith("x-")) { cerrados[v.slice(2)] = true; pintarAvisos(); }
     }));
   }
@@ -575,13 +687,15 @@
         <li>Lo que no esté en el calendario (propinas, gastos sueltos), anótenlo con <b>+</b>.</li>
         <li>A fin de mes, la app dice cuánto sobra para <b>abonar a Plata</b>.</li></ol>
       <p class="ayuda">🔒 Los datos se guardan <b>solo en este teléfono</b>. Guarden un respaldo cada semana (Ajustes → Respaldo).</p>
-      ${conPlan ? `<label class="campo">¿Cuánto dinero tienen hoy, en total?</label>
+      ${conPlan ? `<label class="campo">¿Cuánto tienen hoy en efectivo?</label>
         <input type="number" inputmode="decimal" id="bDinero" value="${D.ajustes.dineroInicial}">
+        <label class="campo">¿Y en tarjeta?</label>
+        <input type="number" inputmode="decimal" id="bTarjeta" value="${D.ajustes.tarjetaInicial || 0}">
         <p class="ayuda">${esc(D.ajustes.notaInicial || "")}</p>` :
         `<p class="ayuda">Esta app empieza vacía. Si Luis les mandó el archivo del plan, cárguenlo en Ajustes → "Cargar un respaldo o el plan".</p>`}
       <button class="btn" id="bOk">Empezar</button>`);
     $("#bOk").addEventListener("click", () => {
-      const b = $("#bDinero"); if (b) { D.ajustes.dineroInicial = num(b.value); D.ajustes.fechaInicial = hoyISO(); }
+      const b = $("#bDinero"); if (b) { D.ajustes.dineroInicial = num(b.value); D.ajustes.tarjetaInicial = num($("#bTarjeta").value); D.ajustes.fechaInicial = hoyISO(); D.ajustes.mediosCuadrados = true; }
       D.vistoBienvenida = true; guardar(); dlg.close(); pintar();
     });
   }

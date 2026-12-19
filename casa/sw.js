@@ -1,6 +1,6 @@
 // Service worker de Cuentas de Casa.
 // CADA VEZ QUE PUBLIQUES UNA VERSIÓN NUEVA, cambia VERSION (y la de config.js).
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const CACHE = "cuentas-casa-" + VERSION;
 const ARCHIVOS = ["./", "./index.html", "./app.js", "./config.js", "./styles.css", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
