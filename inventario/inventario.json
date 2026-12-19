@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-18T22:39:00-06:00",
+ "actualizado": "2026-12-18T22:55:00-06:00",
  "prendas": [
   {
    "prenda": "Polar de mujer",
@@ -22,10 +22,6 @@
     {
      "color": "Rosa fuerte",
      "talla": "XL"
-    },
-    {
-     "color": "Rosa claro",
-     "talla": "G"
     },
     {
      "color": "Ann Miller",
@@ -222,10 +218,6 @@
    "tarjeta": 470,
    "nota": "",
    "piezas": [
-    {
-     "color": "Verde",
-     "talla": "M"
-    },
     {
      "color": "Gris",
      "talla": "XL"
@@ -439,10 +431,6 @@
     {
      "color": "Negro",
      "talla": "G"
-    },
-    {
-     "color": "Café",
-     "talla": "M"
     },
     {
      "color": "Negra",
