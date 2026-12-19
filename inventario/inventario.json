@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-19T17:34:00-06:00",
+ "actualizado": "2026-12-19T17:35:00-06:00",
  "prendas": [
   {
    "prenda": "Polar de mujer",
@@ -92,6 +92,10 @@
     {
      "color": "Olivo",
      "talla": "XL"
+    },
+    {
+     "color": "Azul",
+     "talla": "G"
     }
    ],
    "foto": "fotos/chamarra_3en1_b.jpg"
