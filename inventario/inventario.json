@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-18T21:55:00-06:00",
+ "actualizado": "2026-12-18T22:39:00-06:00",
  "prendas": [
   {
    "prenda": "Polar de mujer",
@@ -375,15 +375,7 @@
     },
     {
      "color": "Beige",
-     "talla": "S"
-    },
-    {
-     "color": "Beige",
      "talla": "L"
-    },
-    {
-     "color": "Beige",
-     "talla": "M"
     },
     {
      "color": "Café",
@@ -459,10 +451,6 @@
     {
      "color": "Café",
      "talla": "M"
-    },
-    {
-     "color": "Café",
-     "talla": "G"
     },
     {
      "color": "Negra",
