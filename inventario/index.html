@@ -15,7 +15,8 @@ input{width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);
 .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
-.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ph{display:block;width:calc(100% + 28px);margin:-12px -14px 10px;height:300px;object-fit:contain;background:#fff;border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .hd{display:flex;justify-content:space-between;gap:10px}
 .n{font-weight:700;font-size:16px}.pz{color:var(--mut);font-size:13px}
 .pr{text-align:right;white-space:nowrap}.pr b{font-size:17px}.pr small{display:block;color:var(--mut);font-size:12px}
@@ -50,7 +51,7 @@ function render(){
     const c={};pz.forEach(x=>{const k=x.color+"|"+x.talla;c[k]=(c[k]||0)+1});
     const its=Object.entries(c).map(([k,n])=>{const [col,t]=k.split("|");return `<span class="it">${E(col)}<b>${E(t)}</b>${n>1?`<i>×${n}</i>`:""}</span>`}).join("");
     const pr=p.precio?`<b>${fmt(p.precio)}</b><small>Tarjeta ${fmt(p.tarjeta)}</small>`:`<small>Precio pendiente</small>`;
-    h+=`<div class="card"><div class="hd"><div><div class="n">${E(p.prenda)}</div><div class="pz">${pz.length} pieza${pz.length>1?"s":""}</div></div><div class="pr">${pr}</div></div><div class="its">${its}</div></div>`;
+    h+=`<div class="card">${p.foto?`<img class="ph" loading="lazy" src="${E(p.foto)}" alt="">`:""}<div class="hd"><div><div class="n">${E(p.prenda)}</div><div class="pz">${pz.length} pieza${pz.length>1?"s":""}</div></div><div class="pr">${pr}</div></div><div class="its">${its}</div></div>`;
   }
   $("list").innerHTML=h||'<div class="empty">Nada con ese filtro.</div>';
   $("tot").textContent=tot;

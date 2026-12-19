@@ -31,7 +31,8 @@
      "color": "Ann Miller",
      "talla": "L"
     }
-   ]
+   ],
+   "foto": "fotos/polar_mujer.jpg"
   },
   {
    "prenda": "Polar sin gorro",
@@ -71,7 +72,8 @@
      "color": "Roja",
      "talla": "XL"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_3en1.jpg"
   },
   {
    "prenda": "3 en 1 acolchada",
@@ -103,7 +105,8 @@
      "color": "Azul",
      "talla": "G"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_3en1_b.jpg"
   },
   {
    "prenda": "Impermeable",
@@ -127,7 +130,8 @@
      "color": "Olivo",
      "talla": "M"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_repelente.jpg"
   },
   {
    "prenda": "Abrigo Dunts",
@@ -143,7 +147,8 @@
      "color": "Café",
      "talla": "L"
     }
-   ]
+   ],
+   "foto": "fotos/abrigo_dunts.jpg"
   },
   {
    "prenda": "Chamarra económica (Nevada)",
@@ -171,7 +176,8 @@
      "color": "Roja",
      "talla": "M"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_nevada.jpg"
   },
   {
    "prenda": "Chamarra Asher",
@@ -207,7 +213,8 @@
      "color": "Verde",
      "talla": "2XL"
     }
-   ]
+   ],
+   "foto": "fotos/chaleco.jpg"
   },
   {
    "prenda": "Chamarra Morino Hood",
@@ -227,7 +234,8 @@
      "color": "Olivo",
      "talla": "L"
     }
-   ]
+   ],
+   "foto": "fotos/morino_hood.jpg"
   },
   {
    "prenda": "Chamarra borrego",
@@ -247,7 +255,8 @@
      "color": "Negra",
      "talla": "CH"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_anastasia.jpg"
   },
   {
    "prenda": "Chamarra desmontable",
@@ -347,7 +356,8 @@
      "color": "Verde",
      "talla": "2XL"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_ramon.jpg"
   },
   {
    "prenda": "Chamarra Rose",
@@ -391,7 +401,8 @@
      "color": "Beige",
      "talla": "M"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_rosa.jpg"
   },
   {
    "prenda": "Chamarra Mar (corta)",
@@ -403,7 +414,8 @@
      "color": "Rosa",
      "talla": "L"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_corta.jpg"
   },
   {
    "prenda": "Chamarra Aria",
@@ -423,7 +435,8 @@
      "color": "Stone",
      "talla": "GL"
     }
-   ]
+   ],
+   "foto": "fotos/chamarra_aria.jpg"
   },
   {
    "prenda": "Chamarra Tundra",
@@ -463,7 +476,8 @@
      "color": "Gris",
      "talla": "G"
     }
-   ]
+   ],
+   "foto": "fotos/tundra.jpg"
   },
   {
    "prenda": "Chamarra Furia",
@@ -475,7 +489,8 @@
      "color": "Mocha",
      "talla": "S"
     }
-   ]
+   ],
+   "foto": "fotos/sudadera_furia.jpg"
   },
   {
    "prenda": "Chamarra Bolt",
