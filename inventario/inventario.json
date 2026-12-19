@@ -1,0 +1,545 @@
+{
+ "actualizado": "2026-12-18T21:07:00-06:00",
+ "prendas": [
+  {
+   "prenda": "Polar de mujer",
+   "precio": 580,
+   "tarjeta": 610,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Verde",
+     "talla": "XL"
+    },
+    {
+     "color": "Negra",
+     "talla": "CH"
+    },
+    {
+     "color": "Lila",
+     "talla": "XL"
+    },
+    {
+     "color": "Rosa fuerte",
+     "talla": "XL"
+    },
+    {
+     "color": "Rosa claro",
+     "talla": "G"
+    },
+    {
+     "color": "Ann Miller",
+     "talla": "L"
+    }
+   ]
+  },
+  {
+   "prenda": "Polar sin gorro",
+   "precio": 425,
+   "tarjeta": 450,
+   "nota": "Nike; verde pendiente",
+   "piezas": [
+    {
+     "color": "Negro (Nike)",
+     "talla": "2XL"
+    },
+    {
+     "color": "Verde",
+     "talla": "2XL"
+    }
+   ]
+  },
+  {
+   "prenda": "3 en 1 con polar",
+   "precio": 695,
+   "tarjeta": 730,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Roja",
+     "talla": "M"
+    },
+    {
+     "color": "Tabaco",
+     "talla": "M"
+    },
+    {
+     "color": "Roja",
+     "talla": "L"
+    },
+    {
+     "color": "Roja",
+     "talla": "XL"
+    }
+   ]
+  },
+  {
+   "prenda": "3 en 1 acolchada",
+   "precio": 695,
+   "tarjeta": 730,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Azul",
+     "talla": "L"
+    },
+    {
+     "color": "Azul",
+     "talla": "XL"
+    },
+    {
+     "color": "Beige",
+     "talla": "L"
+    },
+    {
+     "color": "Negra",
+     "talla": "GL"
+    },
+    {
+     "color": "Olivo",
+     "talla": "XL"
+    },
+    {
+     "color": "Azul",
+     "talla": "G"
+    }
+   ]
+  },
+  {
+   "prenda": "Impermeable",
+   "precio": 460,
+   "tarjeta": 480,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Café",
+     "talla": "M"
+    },
+    {
+     "color": "Verde",
+     "talla": "CH"
+    },
+    {
+     "color": "Café",
+     "talla": "L"
+    },
+    {
+     "color": "Olivo",
+     "talla": "M"
+    }
+   ]
+  },
+  {
+   "prenda": "Abrigo Dunts",
+   "precio": 850,
+   "tarjeta": 890,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Gris",
+     "talla": "M"
+    },
+    {
+     "color": "Café",
+     "talla": "L"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra económica (Nevada)",
+   "precio": 370,
+   "tarjeta": 390,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negra",
+     "talla": "L"
+    },
+    {
+     "color": "Azul",
+     "talla": "XL"
+    },
+    {
+     "color": "Negra",
+     "talla": "CH"
+    },
+    {
+     "color": "Negra",
+     "talla": "CH"
+    },
+    {
+     "color": "Roja",
+     "talla": "M"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Asher",
+   "precio": 425,
+   "tarjeta": 450,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Gris",
+     "talla": "M"
+    },
+    {
+     "color": "Roja",
+     "talla": "CH"
+    },
+    {
+     "color": "Sin color anotado",
+     "talla": "XL"
+    }
+   ]
+  },
+  {
+   "prenda": "Chaleco con capucha",
+   "precio": 390,
+   "tarjeta": 410,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negro",
+     "talla": "3XL"
+    },
+    {
+     "color": "Verde",
+     "talla": "2XL"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Morino Hood",
+   "precio": 450,
+   "tarjeta": 470,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Verde",
+     "talla": "M"
+    },
+    {
+     "color": "Gris",
+     "talla": "XL"
+    },
+    {
+     "color": "Olivo",
+     "talla": "L"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra borrego",
+   "precio": 480,
+   "tarjeta": 500,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Gris",
+     "talla": "L"
+    },
+    {
+     "color": "Arena",
+     "talla": "M"
+    },
+    {
+     "color": "Negra",
+     "talla": "CH"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra desmontable",
+   "precio": 495,
+   "tarjeta": 520,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Verde",
+     "talla": "XL"
+    },
+    {
+     "color": "Rosa",
+     "talla": "L"
+    },
+    {
+     "color": "Rosa",
+     "talla": "XL"
+    },
+    {
+     "color": "Café",
+     "talla": "CH"
+    },
+    {
+     "color": "Negra",
+     "talla": "L"
+    },
+    {
+     "color": "Beige",
+     "talla": "L"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Lluvia",
+   "precio": 520,
+   "tarjeta": 550,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negra",
+     "talla": "XL"
+    },
+    {
+     "color": "Vino",
+     "talla": "L"
+    },
+    {
+     "color": "Negra",
+     "talla": "M"
+    },
+    {
+     "color": "Negra",
+     "talla": "L"
+    },
+    {
+     "color": "Beige",
+     "talla": "M"
+    }
+   ]
+  },
+  {
+   "prenda": "Columbia Holland",
+   "precio": 645,
+   "tarjeta": 680,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negra",
+     "talla": "XL"
+    },
+    {
+     "color": "Verde",
+     "talla": "G"
+    },
+    {
+     "color": "Beige",
+     "talla": "M"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Ramón",
+   "precio": 400,
+   "tarjeta": 420,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negra",
+     "talla": "4XL"
+    },
+    {
+     "color": "Negra",
+     "talla": "2XL"
+    },
+    {
+     "color": "Verde",
+     "talla": "2XL"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Rose",
+   "precio": 480,
+   "tarjeta": 500,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negro",
+     "talla": "XL"
+    },
+    {
+     "color": "Verde",
+     "talla": "L"
+    },
+    {
+     "color": "Beige",
+     "talla": "S"
+    },
+    {
+     "color": "Beige",
+     "talla": "L"
+    },
+    {
+     "color": "Beige",
+     "talla": "M"
+    },
+    {
+     "color": "Café",
+     "talla": "L"
+    },
+    {
+     "color": "Beige",
+     "talla": "L"
+    },
+    {
+     "color": "Beige",
+     "talla": "M"
+    },
+    {
+     "color": "Beige",
+     "talla": "M"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Mar (corta)",
+   "precio": 370,
+   "tarjeta": 390,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Rosa",
+     "talla": "L"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Aria",
+   "precio": 480,
+   "tarjeta": 500,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Rosa",
+     "talla": "L"
+    },
+    {
+     "color": "Café",
+     "talla": "M"
+    },
+    {
+     "color": "Stone",
+     "talla": "GL"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Tundra",
+   "precio": 480,
+   "tarjeta": 500,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negro",
+     "talla": "G"
+    },
+    {
+     "color": "Café",
+     "talla": "M"
+    },
+    {
+     "color": "Negra",
+     "talla": "M"
+    },
+    {
+     "color": "Negra",
+     "talla": "CH"
+    },
+    {
+     "color": "Café",
+     "talla": "M"
+    },
+    {
+     "color": "Café",
+     "talla": "G"
+    },
+    {
+     "color": "Negra",
+     "talla": "G"
+    },
+    {
+     "color": "Gris",
+     "talla": "G"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Furia",
+   "precio": 620,
+   "tarjeta": 650,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Mocha",
+     "talla": "S"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Bolt",
+   "precio": 475,
+   "tarjeta": 500,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Olivo",
+     "talla": "XL"
+    }
+   ]
+  },
+  {
+   "prenda": "Playera",
+   "precio": 275,
+   "tarjeta": 290,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Azul claro",
+     "talla": "M"
+    },
+    {
+     "color": "Azul rey",
+     "talla": "G"
+    },
+    {
+     "color": "Gris",
+     "talla": "CH"
+    },
+    {
+     "color": "Beige",
+     "talla": "XL"
+    }
+   ]
+  },
+  {
+   "prenda": "Saco",
+   "precio": null,
+   "tarjeta": null,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Negro",
+     "talla": "L"
+    },
+    {
+     "color": "Negro",
+     "talla": "M"
+    }
+   ]
+  },
+  {
+   "prenda": "Chamarra Wave",
+   "precio": 480,
+   "tarjeta": 500,
+   "nota": "",
+   "piezas": [
+    {
+     "color": "Sin color anotado",
+     "talla": "M"
+    }
+   ]
+  }
+ ]
+}
