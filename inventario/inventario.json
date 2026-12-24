@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T11:50:00-06:00",
+ "actualizado": "2026-12-23T21:55:00-06:00",
  "prendas": [
   {
    "prenda": "Polar de mujer",
@@ -10,10 +10,6 @@
     {
      "color": "Verde",
      "talla": "XL"
-    },
-    {
-     "color": "Negra",
-     "talla": "CH"
     },
     {
      "color": "Lila",
@@ -72,10 +68,6 @@
     {
      "color": "Azul",
      "talla": "L"
-    },
-    {
-     "color": "Azul",
-     "talla": "XL"
     },
     {
      "color": "Beige",
