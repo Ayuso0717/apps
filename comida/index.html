@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Comanda</title>
+  <meta name="description" content="Pedidos rápidos para el puesto: toma, cobra y haz el corte del día.">
+  <meta name="theme-color" content="#b3261e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Comanda">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="titulo">Comanda</h1>
+    <span id="estadoLinea" class="chip-top" hidden></span>
+  </header>
+  <div id="avisos"></div>
+  <main id="vista"></main>
+  <nav class="tabs" aria-label="Secciones">
+    <button data-tab="pedir" class="activo"><span class="ico">📝</span>Pedir</button>
+    <button data-tab="pedidos"><span class="ico">🔥</span>Pedidos<b id="badge" class="badge" hidden></b></button>
+    <button data-tab="corte"><span class="ico">💰</span>Corte</button>
+    <button data-tab="ajustes"><span class="ico">⚙️</span>Ajustes</button>
+  </nav>
+  <dialog id="dlg"></dialog>
+  <noscript>Esta app necesita JavaScript activado.</noscript>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
